@@ -306,7 +306,13 @@ textarea:focus {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 600px;
+    min-width: 100%; /* No fixed min-width for mobile */
+}
+
+@media (min-width: 768px) {
+    table {
+        min-width: 600px; /* Only apply 600px on tablet or larger */
+    }
 }
 
 th {
