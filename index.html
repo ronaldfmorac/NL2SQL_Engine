@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Report Generator | SQL Insights</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>AI Report <span>Generator</span></h1>
+            </div>
+            <div class="header-actions">
+                <span class="status-badge" id="dbStatus"><i class="fas fa-database"></i> Conectado</span>
+            </div>
+        </header>
+
+        <main>
+            <!-- Prompt Input Section -->
+            <section class="prompt-section card">
+                <div class="input-wrapper">
+                    <textarea id="userInput"
+                        placeholder="Ejemplo: 'Muéstrame un gráfico de barras con las ventas totales por mes'"></textarea>
+                    <button id="btnGenerate" class="btn-primary">
+                        <span class="btn-text">Generar Reporte</span>
+                        <i class="fas fa-magic"></i>
+                        <div class="loader" id="loader"></div>
+                    </button>
+                </div>
+                <div class="prompt-suggestions">
+                    <span>Sugerencias:</span>
+                    <button class="suggestion">Sugerencia 1</button>
+                    <button class="suggestion">Sugerencia 2</button>
+                    <button class="suggestion">Sugerencia 3</button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section hidden">
+                <div class="result-header">
+                    <h2><i class="fas fa-file-invoice"></i> Reporte Generado</h2>
+                    <div class="result-actions">
+                        <button id="btnExportCSV" class="btn-action" title="Exportar CSV">
+                            <i class="fas fa-file-csv"></i> <span>CSV</span>
+                        </button>
+                        <button id="btnPrint" class="btn-action" title="Imprimir">
+                            <i class="fas fa-print"></i> <span>Imprimir</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="insights-card card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-lightbulb"></i> Análisis de la IA</h3>
+                    </div>
+                    <div class="explanation-box" id="explanationText">
+                        <!-- AI explanation goes here -->
+                    </div>
+                    <div class="sql-preview">
+                        <details>
+                            <summary>Ver consulta SQL generada</summary>
+                            <code id="sqlCode"></code>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="viz-container">
+                    <div class="chart-card card hidden" id="chartCard">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-pie"></i> Visualización</h3>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="resultChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="table-card card" id="tableCard">
+                        <div class="card-header">
+                            <h3><i class="fas fa-table"></i> Datos del Reporte</h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="resultTable">
+                                <thead id="tableHead"></thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Welcome/Info Section -->
+            <section id="welcomeSection" class="welcome-section">
+                <div class="welcome-content">
+                    <h2>Reportes Inteligentes con IA</h2>
+                    <p>Escribe tu consulta en lenguaje natural y deja que la IA se encargue de consultar tu base de
+                        datos y ofrecerte los mejores Reportes visuales.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Smart Reporting System | Powered by Gemini 3.1 & PHP</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
