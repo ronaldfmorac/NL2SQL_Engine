@@ -36,13 +36,15 @@ function getDatabaseSchema($conn)
     return $schema;
 }
 
+
 /**
- * 2. Helper to call Gemini API
+ * 2. Helper to call Gemini API using a fallback/cascade mechanism
  */
 function callGemini($prompt)
 {
     $apiKey = GEMINI_API_KEY;
-    $url = GEMINI_API_URL . "?key=" . $apiKey;
+    $models = GEMINI_MODELS_CASCADE;
+    $lastError = '';
 
     $data = [
         "contents" => [
@@ -54,33 +56,46 @@ function callGemini($prompt)
         ]
     ];
 
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    // Recorrer los modelos en cascada si hay límite de cuota u otro fallo de API
+    foreach ($models as $model) {
+        $url = GEMINI_BASE_URL . $model . ":generateContent?key=" . $apiKey;
 
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 
-    if (curl_errno($ch)) {
-        return ['error' => 'CURL Error: ' . curl_error($ch)];
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if (curl_errno($ch)) {
+            $lastError = 'CURL Error: ' . curl_error($ch);
+            curl_close($ch);
+            continue; // Intentar con el siguiente modelo
+        }
+        curl_close($ch);
+
+        $result = json_decode($response, true);
+
+        // Si el modelo actual excedió la cuota (429) o falló (5xx / 4xx), intentamos el siguiente
+        if ($httpCode !== 200) {
+            $errorMessage = $result['error']['message'] ?? 'Unknown Error';
+            $lastError = "Model $model Error (HTTP $httpCode): $errorMessage";
+            continue; 
+        }
+
+        // Validación de respuesta exitosa
+        if (isset($result['candidates'][0]['content']['parts'][0]['text'])) {
+            return $result['candidates'][0]['content']['parts'][0]['text'];
+        }
+
+        $lastError = "Unexpected response structure from model $model";
     }
-    curl_close($ch);
 
-    $result = json_decode($response, true);
-
-    if ($httpCode !== 200) {
-        $errorMessage = $result['error']['message'] ?? 'Unknown API Error';
-        return ['error' => "Gemini API Error (HTTP $httpCode): $errorMessage", 'raw' => $response];
-    }
-
-    if (!isset($result['candidates'][0]['content']['parts'][0]['text'])) {
-        return ['error' => 'Unexpected API Response structure', 'raw' => $response];
-    }
-
-    return $result['candidates'][0]['content']['parts'][0]['text'];
+    // Si todos los modelos de la cascada fallan o agotan sus tokens
+    return ['error' => 'Todos los modelos de IA han agotado sus cuotas o han fallado. Último error: ' . $lastError];
 }
 
 /**
