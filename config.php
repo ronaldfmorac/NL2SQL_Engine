@@ -12,8 +12,21 @@ define('DB_PASS', '');
 define('DB_NAME', '');
 
 // Gemini AI Configuration
-define('GEMINI_API_KEY', 'TU_APLI_KEY_AQUI'); // Reemplazar con tu propia clave
-define('GEMINI_API_URL', 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent');
+define('GEMINI_API_KEY', 'YOUR_API_KEY'); // Reemplazar con tu clave de API
+
+/**
+ * Lista de modelos en cascada (de mayor a menor prioridad).
+ * Si un modelo agota sus tokens o límite de peticiones (HTTP 429 / Quota Exceeded),
+ * el sistema pasará automáticamente al siguiente de la lista.
+ */
+define('GEMINI_MODELS_CASCADE', [
+    'gemini-3.6-flash',            // Opción principal (Máxima velocidad y calidad)
+    'gemini-3.6-thinking-preview', // Segunda opción (Razonamiento y lógica avanzada)
+    'gemini-3.1-flash-lite',       // Tercera opción (Ligero y alta cuota disponible)
+    'gemini-1.5-flash'             // Respaldo de alta disponibilidad
+]);
+
+define('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta/models/');
 
 // Error reporting for development
 error_reporting(E_ALL);
